@@ -11,10 +11,9 @@ const LOG_SPREADSHEET_ID = "1UctfniJt0dP4tDNtBLOGZqxymy7pfj1zKryQlofr-M0";
 const SCHOOL_DOMAIN = "toyo.jp";
 const AUTH_TOKEN_HOURS = 12;
 const AUTH_SECRET_PROPERTY = "PHYSICS_AUTUMN_AUTH_SECRET";
-// 動作確認中は教員アドレスも通常の学生と同じ経路で扱う。
-// ログの学籍番号欄には GUNJI と記録される。
+// 教員アドレスは管理者IDとして扱い、教員ダッシュボードを表示する。
 const STAFF_TEST_STUDENT_IDS = {
-  "gunji@toyo.jp": "GUNJI"
+  "gunji@toyo.jp": "ADMIN_GUNJI"
 };
 const GUNJI_STUDENT_TEST_ID = "GUNJI_TEST";
 // 新システム公開後、そのURLに変更する（末尾の / を含めない）。
@@ -726,9 +725,9 @@ function verifyAuthToken_(token) {
   const body = studentId + "." + parts[1];
   if (!studentId || !expires || expires < Date.now()) return { ok: false };
   if (signAuthBody_(body) !== parts[2]) return { ok: false };
-  // 切り分け中は、以前発行済みの教員用トークンも通常学生として扱う。
-  // これにより、ブラウザに古い12時間トークンが残っていても GUNJI で保存される。
-  const normalizedStudentId = studentId === "ADMIN_GUNJI" ? "GUNJI" : studentId;
+  // ログ確認中に発行した GUNJI トークンも、教員用として引き継ぐ。
+  // これにより、12時間の有効期限を待たずに管理者機能へ戻せる。
+  const normalizedStudentId = studentId === "GUNJI" ? "ADMIN_GUNJI" : studentId;
   return { ok: true, studentId: normalizedStudentId };
 }
 
