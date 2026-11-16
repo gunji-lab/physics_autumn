@@ -84,6 +84,56 @@
       }
       box.appendChild(svg);
     }
+    if(q.visual==="kirchhoff-junction"){
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      svg.setAttribute("class","circuit-diagram");svg.setAttribute("viewBox","0 0 620 380");svg.setAttribute("role","img");
+      svg.setAttribute("aria-label","分岐点に流れ込む電流と流れ出る電流を示した図");
+      const positions={
+        left:{outer:[55,190],inner:[270,190],text:[105,160]},
+        right:{outer:[565,190],inner:[350,190],text:[515,160]},
+        top:{outer:[310,35],inner:[310,150],text:[390,82]},
+        bottom:{outer:[310,345],inner:[310,230],text:[395,315]}
+      };
+      const parts=[`<defs><marker id="kj-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#111"/></marker><marker id="kj-arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker></defs><circle class="circuit-junction" cx="310" cy="190" r="9"/>`];
+      Object.entries(q.branches||{}).forEach(([side,data])=>{
+        const p=positions[side];if(!p)return;
+        const [flow,value]=data,target=String(value)==="?";
+        const from=flow==="in"?p.outer:p.inner,to=flow==="in"?p.inner:p.outer;
+        parts.push(`<line class="${target?"kirchhoff-target":"circuit-current-arrow"}" x1="${from[0]}" y1="${from[1]}" x2="${to[0]}" y2="${to[1]}" marker-end="url(#${target?"kj-arrow-blue":"kj-arrow"})"/>`);
+        parts.push(`<text class="circuit-text ${target?"kirchhoff-unknown":""}" x="${p.text[0]}" y="${p.text[1]}">${target?"I = ? A":escapeHtml(value)+" A"}</text>`);
+      });
+      svg.innerHTML=parts.join("");box.appendChild(svg);
+    }
+    if(q.visual==="kirchhoff-loop"){
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      svg.setAttribute("class","circuit-diagram");svg.setAttribute("viewBox","0 0 680 390");svg.setAttribute("role","img");
+      svg.setAttribute("aria-label","電源と抵抗を含む閉じた回路で、矢印方向の電流を求める図");
+      const resistors=q.resistors||[],sources=q.sources||[];
+      const rSlots=resistors.length===1?[{x:245,w:150}]:[{x:125,w:140},{x:385,w:140}];
+      const sCenters=sources.length===1?[310]:[215,425];
+      const parts=[`<defs><marker id="kl-arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker></defs>`];
+      parts.push(`<line class="circuit-wire" x1="55" y1="85" x2="55" y2="290"/><line class="circuit-wire" x1="575" y1="85" x2="575" y2="290"/>`);
+      let cursor=55;
+      rSlots.forEach((slot,i)=>{
+        parts.push(`<line class="circuit-wire" x1="${cursor}" y1="85" x2="${slot.x}" y2="85"/><rect class="circuit-resistor" x="${slot.x}" y="60" width="${slot.w}" height="50"/><text class="circuit-text" x="${slot.x+slot.w/2}" y="45">${escapeHtml(resistors[i])} Ω</text>`);
+        cursor=slot.x+slot.w;
+      });
+      parts.push(`<line class="circuit-wire" x1="${cursor}" y1="85" x2="575" y2="85"/>`);
+      const plateSets=sCenters.map((center,i)=>{
+        const positive=Number(sources[i])>=0,longX=positive?center-13:center+13,shortX=positive?center+13:center-13;
+        return {center,longX,shortX,left:Math.min(longX,shortX),right:Math.max(longX,shortX),value:Math.abs(Number(sources[i]))};
+      });
+      cursor=55;
+      plateSets.forEach(plate=>{
+        parts.push(`<line class="circuit-wire" x1="${cursor}" y1="290" x2="${plate.left}" y2="290"/>`);
+        parts.push(`<line class="circuit-battery long" x1="${plate.longX}" y1="242" x2="${plate.longX}" y2="338"/><line class="circuit-battery short" x1="${plate.shortX}" y1="258" x2="${plate.shortX}" y2="322"/>`);
+        parts.push(`<text class="circuit-polarity" x="${plate.longX}" y="230">＋</text><text class="circuit-polarity" x="${plate.shortX}" y="230">−</text><text class="circuit-text" x="${plate.center}" y="375">${escapeHtml(plate.value)} V</text>`);
+        cursor=plate.right;
+      });
+      parts.push(`<line class="circuit-wire" x1="${cursor}" y1="290" x2="575" y2="290"/>`);
+      parts.push(`<line class="kirchhoff-target" x1="610" y1="125" x2="610" y2="235" marker-end="url(#kl-arrow-blue)"/><text class="circuit-text kirchhoff-unknown" x="635" y="180">I = ? A</text>`);
+      svg.innerHTML=parts.join("");box.appendChild(svg);
+    }
     if(q.formula){const formula=document.createElement("div");formula.className="context-formula";formula.textContent=q.formula;box.appendChild(formula);}
   }
   function showQuestion(){

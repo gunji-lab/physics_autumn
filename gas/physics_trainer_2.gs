@@ -430,7 +430,9 @@ const STUDENT_STAGE_CATALOG = [
   "電磁気/第5・6回/電気回路/Level 2",
   "電磁気/第5・6回/電気回路/Level 3",
   "電磁気/第5・6回/電気回路/Level 4",
-  "電磁気/第5・6回/電気回路/Level 5"
+  "電磁気/第5・6回/電気回路/Level 5",
+  "電磁気/第7回/キルヒホッフの法則/Level 1",
+  "電磁気/第7回/キルヒホッフの法則/Level 2"
 ];
 
 const STUDENT_BIG_PROBLEM_CATALOG = [];
