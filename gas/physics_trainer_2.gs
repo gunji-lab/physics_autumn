@@ -752,25 +752,39 @@ function getAuthSecret_() {
   return secret;
 }
 
-const LECTURE_EXERCISE_STAGE_ = "電磁気/第3項/電場と電気力線/講義内演習①";
-const LECTURE_EXERCISE_QUESTIONS_ = [
-  { id: "ef-lecture1-01", label: "① 電場の向き" },
-  { id: "ef-lecture1-02", label: "② 電荷を取り除いたとき" },
-  { id: "ef-lecture1-03a", label: "③(a) 電荷の符号と電場" },
-  { id: "ef-lecture1-03b", label: "③(b) 負電荷が受ける力" },
-  { id: "ef-lecture1-04a", label: "④(a) 電荷を2倍にしたときの電場" },
-  { id: "ef-lecture1-04b", label: "④(b) 電荷を2倍にしたときの力" },
-  { id: "ef-lecture1-05", label: "⑤ 電場の強さと向き" }
+const LECTURE_EXERCISE_CONFIGS_ = [
+  { stage: "電磁気/第3項/電場と電気力線/講義内演習①", label: "第3回　電場と電気力線・講義内演習①", questions: [
+    { id: "ef-lecture1-01", label: "① 電場の向き" },
+    { id: "ef-lecture1-02", label: "② 電荷を取り除いたとき" },
+    { id: "ef-lecture1-03a", label: "③(a) 電荷の符号と電場" },
+    { id: "ef-lecture1-03b", label: "③(b) 負電荷が受ける力" },
+    { id: "ef-lecture1-04a", label: "④(a) 電荷を2倍にしたときの電場" },
+    { id: "ef-lecture1-04b", label: "④(b) 電荷を2倍にしたときの力" },
+    { id: "ef-lecture1-05", label: "⑤ 電場の強さと向き" }
+  ]},
+  { stage: "電磁気/第9回/コンデンサー/講義内演習①", label: "第9回　コンデンサー・講義内演習①", questions: [
+    { id: "cap-l1-01", label: "問1　Q = CV" },
+    { id: "cap-l1-02a", label: "問2(1)　2.0 μF" },
+    { id: "cap-l1-02b", label: "問2(2)　50 pF" }
+  ]},
+  { stage: "電磁気/第9回/コンデンサー/講義内演習②", label: "第9回　コンデンサー・講義内演習②", questions: [
+    { id: "cap-l2-01a", label: "問1(1)　面積と間隔" },
+    { id: "cap-l2-01b", label: "問1(2)　比誘電率" },
+    { id: "cap-l2-02", label: "問2　白雲母を入れた場合" },
+    { id: "cap-l2-03", label: "問3　面積2倍・間隔半分" },
+    { id: "cap-l2-04", label: "問4　真空中の電気容量" }
+  ]}
 ];
 
-function getLectureExerciseSnapshot() {
+function getLectureExerciseSnapshot(stage) {
   if (getAuthenticatedStudentId_() !== "ADMIN_GUNJI") throw new Error("教員アカウント専用です。");
+  const config = LECTURE_EXERCISE_CONFIGS_.find(item => item.stage === String(stage || "")) || LECTURE_EXERCISE_CONFIGS_[0];
   const ss = getLogSpreadsheet_();
   const logSheet = ss.getSheetByName(LOG_SHEET_NAME);
   const questionSheet = ss.getSheetByName(QUESTION_SHEET_NAME);
   const logs = logSheet ? readSheetObjects_(logSheet) : [];
   const questionRows = questionSheet ? readSheetObjects_(questionSheet) : [];
-  return buildLectureExerciseSnapshot_(logs, questionRows, getLectureEnrollmentCount_());
+  return buildLectureExerciseSnapshot_(logs, questionRows, getLectureEnrollmentCount_(), config);
 }
 
 function getLectureEnrollmentCount_() {
@@ -778,22 +792,23 @@ function getLectureEnrollmentCount_() {
   return Number.isInteger(value) && value > 0 ? value : 0;
 }
 
-function saveLectureEnrollmentCount(count) {
+function saveLectureEnrollmentCount(count, stage) {
   if (getAuthenticatedStudentId_() !== "ADMIN_GUNJI") throw new Error("教員アカウント専用です。");
   const value = Number(count);
   if (!Number.isInteger(value) || value < 1 || value > 1000) throw new Error("履修者数は1〜1000の整数で入力してください。");
   PropertiesService.getScriptProperties().setProperty("PHYSICS_AUTUMN_LECTURE_ENROLLMENT", String(value));
-  return getLectureExerciseSnapshot();
+  return getLectureExerciseSnapshot(stage);
 }
 
-function buildLectureExerciseSnapshot_(logs, questionRows, enrollmentCount) {
+function buildLectureExerciseSnapshot_(logs, questionRows, enrollmentCount, config) {
+  const targetStage = config.stage;
   const submitters = new Set((logs || [])
-    .filter(row => String(row["Stage"] || "") === LECTURE_EXERCISE_STAGE_ && !isExcludedStudent_(row["学籍番号"]))
+    .filter(row => String(row["Stage"] || "") === targetStage && !isExcludedStudent_(row["学籍番号"]))
     .map(row => String(row["学籍番号"] || "").trim())
     .filter(Boolean));
   const latestByStudent = new Map();
   (questionRows || []).forEach(row => {
-    if (String(row["Stage"] || "") !== LECTURE_EXERCISE_STAGE_) return;
+    if (String(row["Stage"] || "") !== targetStage) return;
     const id = String(row["学籍番号"] || "").trim();
     if (!id || isExcludedStudent_(id)) return;
     const attempt = Number(row["Stage挑戦回数"] || 0);
@@ -801,7 +816,7 @@ function buildLectureExerciseSnapshot_(logs, questionRows, enrollmentCount) {
     if (!current || attempt > current.attempt) latestByStudent.set(id, { attempt, rows: [row] });
     else if (attempt === current.attempt) current.rows.push(row);
   });
-  const stats = new Map(LECTURE_EXERCISE_QUESTIONS_.map(item => [item.id, { id: item.id, label: item.label, answered: 0, correct: 0 }]));
+  const stats = new Map(config.questions.map(item => [item.id, { id: item.id, label: item.label, answered: 0, correct: 0 }]));
   latestByStudent.forEach(entry => {
     const seen = new Set();
     entry.rows.forEach(row => {
@@ -822,7 +837,8 @@ function buildLectureExerciseSnapshot_(logs, questionRows, enrollmentCount) {
   }));
   const enrollment = Number(enrollmentCount || 0);
   return {
-    stage: LECTURE_EXERCISE_STAGE_,
+    stage: targetStage,
+    label: config.label,
     submitted: submitters.size,
     enrollment,
     submissionRate: enrollment > 0 ? Math.round(submitters.size / enrollment * 100) : null,
@@ -2679,6 +2695,8 @@ function buildTeacherDashboardHtml_() {
     }
     .lecture-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
     .lecture-head h2{margin:0;padding:0;border:0;font-size:16px}
+    .lecture-selector{display:grid;gap:5px;min-width:min(420px,100%)}
+    .lecture-selector select{width:100%}
     .lecture-settings{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.lecture-settings input{width:95px}.lecture-settings button{min-height:38px}
     .lecture-summary{display:flex;gap:18px;flex-wrap:wrap;padding:14px;border-bottom:1px solid var(--line)}.lecture-summary strong{font-size:22px}.lecture-note{color:var(--muted);font-size:12px;padding:0 14px 12px}
     .lecture-questions{display:grid;gap:9px;padding:14px}.lecture-question{display:grid;grid-template-columns:minmax(180px,1.8fr) minmax(100px,2fr) 70px 90px;gap:12px;align-items:center}.lecture-track{height:10px;background:#e9edf4;border-radius:99px;overflow:hidden}.lecture-fill{display:block;height:100%;background:#15803d}.lecture-fill.mid{background:#b45309}.lecture-fill.low{background:#b91c1c}.lecture-rate{font-weight:900}.lecture-count{color:var(--muted);font-size:12px;text-align:right}
@@ -2727,20 +2745,32 @@ function buildTeacherDashboardHtml_() {
       <div class="kpi"><div class="label">学生1人あたり累計自習時間</div><div class="value" id="kpiStudentOutOfClassTime">-</div></div>
     </div>
 
-    <section id="lectureOverview">
-      <div class="lecture-head"><h2>講義内演習：演習問題</h2><div class="lecture-settings"><label>履修者数（提出率の分母）<input id="lectureEnrollment" type="number" min="1" max="1000" step="1" placeholder="人数"></label><button id="saveLectureEnrollment" type="button">保存</button></div></div>
-      <div class="lecture-summary"><div>提出者 <strong id="lectureSubmitted">-</strong></div><div>提出率 <strong id="lectureSubmissionRate">-</strong></div></div>
-      <div class="lecture-note">各小問の正答率は、学生ごとの最新の提出で集計します。教員のテスト回答は含みません。</div>
-      <div id="lectureQuestions" class="lecture-questions"><div class="muted">読み込み中...</div></div>
-      <div id="lectureStatus" class="lecture-note"></div>
-    </section>
-
     <div class="tabs">
       <button class="tab active" data-view="overview" type="button">概況</button>
       <button class="tab" data-view="rankings" type="button">ランキング</button>
+      <button class="tab" data-view="lectureExercises" type="button">講義内演習</button>
       <button class="tab" data-view="students" type="button">学生別</button>
       <button class="tab" data-view="studentLinks" type="button">学生リンク</button>
       <button class="tab" data-view="questions" type="button">設問別</button>
+    </div>
+
+    <div id="lectureExercises" class="view">
+      <section>
+        <div class="lecture-head">
+          <label class="lecture-selector">回・演習を選ぶ
+            <select id="lectureStageSelect">
+              <option value="電磁気/第3項/電場と電気力線/講義内演習①">第3回　電場と電気力線・講義内演習①</option>
+              <option value="電磁気/第9回/コンデンサー/講義内演習①">第9回　コンデンサー・講義内演習①</option>
+              <option value="電磁気/第9回/コンデンサー/講義内演習②">第9回　コンデンサー・講義内演習②</option>
+            </select>
+          </label>
+          <div class="lecture-settings"><label>履修者数（提出率の分母）<input id="lectureEnrollment" type="number" min="1" max="1000" step="1" placeholder="人数"></label><button id="saveLectureEnrollment" type="button">保存</button></div>
+        </div>
+        <div class="lecture-summary"><div>提出者 <strong id="lectureSubmitted">-</strong></div><div>提出率 <strong id="lectureSubmissionRate">-</strong></div></div>
+        <div class="lecture-note">各小問の正答率は、学生ごとの最新の提出で集計します。教員のテスト回答は含みません。</div>
+        <div id="lectureQuestions" class="lecture-questions"><div class="muted">回・演習を選ぶと読み込みます。</div></div>
+        <div id="lectureStatus" class="lecture-note"></div>
+      </section>
     </div>
 
     <div id="overview" class="view active">
@@ -2848,7 +2878,8 @@ function buildTeacherDashboardHtml_() {
       firstLoad: true,
       questionLoaded: false,
       finalMockWrongLoaded: false,
-      studentLinksLoaded: false
+      studentLinksLoaded: false,
+      lectureLoaded: false
     };
 
     document.querySelectorAll(".tab").forEach(button => {
@@ -2857,6 +2888,7 @@ function buildTeacherDashboardHtml_() {
         document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
         button.classList.add("active");
         document.getElementById(button.dataset.view).classList.add("active");
+        if (button.dataset.view === "lectureExercises") loadLectureSnapshotIfNeeded();
         if (button.dataset.view === "studentLinks") loadStudentLinksIfNeeded();
         if (button.dataset.view === "questions") loadQuestionDataIfNeeded();
       });
@@ -2865,8 +2897,9 @@ function buildTeacherDashboardHtml_() {
     document.getElementById("refreshButton").addEventListener("click", () => {
       resetQuestionData();
       loadData();
-      loadLectureSnapshot();
+      if (document.getElementById("lectureExercises").classList.contains("active")) loadLectureSnapshot(true);
     });
+    document.getElementById("lectureStageSelect").addEventListener("change", () => loadLectureSnapshot(true));
     document.getElementById("saveLectureEnrollment").addEventListener("click", () => {
       const count = document.getElementById("lectureEnrollment").value;
       document.getElementById("lectureStatus").textContent = "履修者数を保存中...";
@@ -2878,7 +2911,7 @@ function buildTeacherDashboardHtml_() {
         .withFailureHandler(error => {
           document.getElementById("lectureStatus").textContent = "保存できませんでした: " + error.message;
         })
-        .saveLectureEnrollmentCount(count);
+        .saveLectureEnrollmentCount(count, document.getElementById("lectureStageSelect").value);
     });
     document.getElementById("unitFilter").addEventListener("change", () => {
       document.getElementById("stageFilter").value = "";
@@ -2934,13 +2967,25 @@ function buildTeacherDashboardHtml_() {
         .getTeacherDashboardData(filters);
     }
 
-    function loadLectureSnapshot() {
+    function loadLectureSnapshotIfNeeded() {
+      if (!state.lectureLoaded) loadLectureSnapshot(false);
+    }
+
+    function loadLectureSnapshot(force) {
+      if (state.lectureLoaded && !force) return;
+      document.getElementById("lectureQuestions").innerHTML = '<div class="muted">読み込み中...</div>';
+      document.getElementById("lectureStatus").textContent = "";
+      const stage = document.getElementById("lectureStageSelect").value;
       google.script.run
-        .withSuccessHandler(renderLectureSnapshot)
+        .withSuccessHandler(data => {
+          state.lectureLoaded = true;
+          renderLectureSnapshot(data);
+        })
         .withFailureHandler(error => {
+          state.lectureLoaded = false;
           document.getElementById("lectureQuestions").textContent = "演習データを読み込めませんでした: " + error.message;
         })
-        .getLectureExerciseSnapshot();
+        .getLectureExerciseSnapshot(stage);
     }
 
     function renderLectureSnapshot(data) {
@@ -3332,7 +3377,6 @@ function buildTeacherDashboardHtml_() {
     }
 
     loadData();
-    loadLectureSnapshot();
   </script>
 </body>
 </html>`;
