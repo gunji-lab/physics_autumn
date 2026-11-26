@@ -336,6 +336,7 @@ function appendQuestionRows_({
     questionSheet
       .getRange(questionSheet.getLastRow() + 1, 1, rows.length, rows[0].length)
       .setValues(rows);
+    clearLectureExerciseCache_(stage);
   }
 }
 
@@ -776,15 +777,33 @@ const LECTURE_EXERCISE_CONFIGS_ = [
   ]}
 ];
 
+function clearLectureExerciseCache_(stage) {
+  if (!LECTURE_EXERCISE_CONFIGS_.some(item => item.stage === String(stage || ""))) return;
+  const enrollment = getLectureEnrollmentCount_();
+  const keys = LECTURE_EXERCISE_CONFIGS_.map((item, index) => "lectureSnapshot:" + index + ":" + enrollment);
+  CacheService.getScriptCache().removeAll(keys);
+}
+
 function getLectureExerciseSnapshot(stage) {
   if (getAuthenticatedStudentId_() !== "ADMIN_GUNJI") throw new Error("教員アカウント専用です。");
   const config = LECTURE_EXERCISE_CONFIGS_.find(item => item.stage === String(stage || "")) || LECTURE_EXERCISE_CONFIGS_[0];
+  const enrollment = getLectureEnrollmentCount_();
+  const cache = CacheService.getScriptCache();
+  const cacheKey = "lectureSnapshot:" + LECTURE_EXERCISE_CONFIGS_.indexOf(config) + ":" + enrollment;
+  const cached = cache.get(cacheKey);
+  if (cached) return JSON.parse(cached);
+
   const ss = getLogSpreadsheet_();
-  const logSheet = ss.getSheetByName(LOG_SHEET_NAME);
   const questionSheet = ss.getSheetByName(QUESTION_SHEET_NAME);
-  const logs = logSheet ? readSheetObjects_(logSheet) : [];
-  const questionRows = questionSheet ? readSheetObjects_(questionSheet) : [];
-  return buildLectureExerciseSnapshot_(logs, questionRows, getLectureEnrollmentCount_(), config);
+  const lastRow = questionSheet ? questionSheet.getLastRow() : 0;
+  const values = lastRow >= 2 ? questionSheet.getRange(2, 1, lastRow - 1, 8).getValues() : [];
+  let selected = null;
+  LECTURE_EXERCISE_CONFIGS_.forEach((item, index) => {
+    const snapshot = buildLectureExerciseSnapshot_(values, enrollment, item);
+    cache.put("lectureSnapshot:" + index + ":" + enrollment, JSON.stringify(snapshot), 60);
+    if (item.stage === config.stage) selected = snapshot;
+  });
+  return selected;
 }
 
 function getLectureEnrollmentCount_() {
@@ -800,18 +819,14 @@ function saveLectureEnrollmentCount(count, stage) {
   return getLectureExerciseSnapshot(stage);
 }
 
-function buildLectureExerciseSnapshot_(logs, questionRows, enrollmentCount, config) {
+function buildLectureExerciseSnapshot_(questionValues, enrollmentCount, config) {
   const targetStage = config.stage;
-  const submitters = new Set((logs || [])
-    .filter(row => String(row["Stage"] || "") === targetStage && !isExcludedStudent_(row["学籍番号"]))
-    .map(row => String(row["学籍番号"] || "").trim())
-    .filter(Boolean));
   const latestByStudent = new Map();
-  (questionRows || []).forEach(row => {
-    if (String(row["Stage"] || "") !== targetStage) return;
-    const id = String(row["学籍番号"] || "").trim();
+  (questionValues || []).forEach(row => {
+    if (String(row[1] || "") !== targetStage) return;
+    const id = String(row[0] || "").trim();
     if (!id || isExcludedStudent_(id)) return;
-    const attempt = Number(row["Stage挑戦回数"] || 0);
+    const attempt = Number(row[2] || 0);
     const current = latestByStudent.get(id);
     if (!current || attempt > current.attempt) latestByStudent.set(id, { attempt, rows: [row] });
     else if (attempt === current.attempt) current.rows.push(row);
@@ -820,12 +835,12 @@ function buildLectureExerciseSnapshot_(logs, questionRows, enrollmentCount, conf
   latestByStudent.forEach(entry => {
     const seen = new Set();
     entry.rows.forEach(row => {
-      const id = String(row["問題ID"] || "");
+      const id = String(row[4] || "");
       if (seen.has(id) || !stats.has(id)) return;
       seen.add(id);
       const item = stats.get(id);
       item.answered++;
-      if (String(row["正誤"] || "") === "○") item.correct++;
+      if (String(row[7] || "") === "○") item.correct++;
     });
   });
   const questions = Array.from(stats.values()).map(item => ({
@@ -839,9 +854,9 @@ function buildLectureExerciseSnapshot_(logs, questionRows, enrollmentCount, conf
   return {
     stage: targetStage,
     label: config.label,
-    submitted: submitters.size,
+    submitted: latestByStudent.size,
     enrollment,
-    submissionRate: enrollment > 0 ? Math.round(submitters.size / enrollment * 100) : null,
+    submissionRate: enrollment > 0 ? Math.round(latestByStudent.size / enrollment * 100) : null,
     questions,
     generatedAt: new Date().toISOString()
   };
