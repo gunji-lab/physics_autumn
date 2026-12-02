@@ -437,7 +437,8 @@ const STUDENT_STAGE_CATALOG = [
   "電磁気/第9回/コンデンサー/講義内演習①",
   "電磁気/第9回/コンデンサー/講義内演習②",
   "電磁気/第9回/コンデンサー/Level 1",
-  "電磁気/第9回/コンデンサー/Level 2"
+  "電磁気/第9回/コンデンサー/Level 2",
+  "電磁気/第10回/コンデンサー②/講義内演習①"
 ];
 
 const STUDENT_BIG_PROBLEM_CATALOG = [];
@@ -774,6 +775,11 @@ const LECTURE_EXERCISE_CONFIGS_ = [
     { id: "cap-l2-02", label: "問2　白雲母を入れた場合" },
     { id: "cap-l2-03", label: "問3　面積2倍・間隔半分" },
     { id: "cap-l2-04", label: "問4　真空中の電気容量" }
+  ]},
+  { stage: "電磁気/第10回/コンデンサー②/講義内演習①", label: "第10回　コンデンサー②・講義内演習①", questions: [
+    { id: "cap2-l1-01", label: "問1　合成容量" },
+    { id: "cap2-l1-02", label: "問2　並列接続と電荷" },
+    { id: "cap2-l1-03", label: "問3　直列接続と電圧" }
   ]}
 ];
 
@@ -2777,6 +2783,7 @@ function buildTeacherDashboardHtml_() {
               <option value="電磁気/第3項/電場と電気力線/講義内演習①">第3回　電場と電気力線・講義内演習①</option>
               <option value="電磁気/第9回/コンデンサー/講義内演習①">第9回　コンデンサー・講義内演習①</option>
               <option value="電磁気/第9回/コンデンサー/講義内演習②">第9回　コンデンサー・講義内演習②</option>
+              <option value="電磁気/第10回/コンデンサー②/講義内演習①">第10回　コンデンサー②・講義内演習①</option>
             </select>
           </label>
           <div class="lecture-settings"><label>履修者数（提出率の分母）<input id="lectureEnrollment" type="number" min="1" max="1000" step="1" placeholder="人数"></label><button id="saveLectureEnrollment" type="button">保存</button></div>
