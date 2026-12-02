@@ -438,7 +438,8 @@ const STUDENT_STAGE_CATALOG = [
   "電磁気/第9回/コンデンサー/講義内演習②",
   "電磁気/第9回/コンデンサー/Level 1",
   "電磁気/第9回/コンデンサー/Level 2",
-  "電磁気/第10回/コンデンサー②/講義内演習①"
+  "電磁気/第10回/コンデンサー②/講義内演習①",
+  "電磁気/第10回/コンデンサー②/講義内演習②"
 ];
 
 const STUDENT_BIG_PROBLEM_CATALOG = [];
@@ -780,6 +781,16 @@ const LECTURE_EXERCISE_CONFIGS_ = [
     { id: "cap2-l1-01", label: "問1　合成容量" },
     { id: "cap2-l1-02", label: "問2　並列接続と電荷" },
     { id: "cap2-l1-03", label: "問3　直列接続と電圧" }
+  ]},
+  { stage: "電磁気/第10回/コンデンサー②/講義内演習②", label: "第10回　コンデンサー②・講義内演習②", questions: [
+    { id: "cap2-l2-01a", label: "問1(1)　U = QV/2" },
+    { id: "cap2-l2-01b", label: "問1(2)　U = CV²/2" },
+    { id: "cap2-l2-01c", label: "問1(3)　U = Q²/(2C)" },
+    { id: "cap2-l2-02", label: "問2　静電エネルギー" },
+    { id: "cap2-l2-03a", label: "問3(1)　初期エネルギー" },
+    { id: "cap2-l2-03b", label: "問3(2)　極板間隔と容量" },
+    { id: "cap2-l2-03c", label: "問3(3)　電源切断後の電圧" },
+    { id: "cap2-l2-03d", label: "問3(4)　エネルギーの変化" }
   ]}
 ];
 
@@ -2784,6 +2795,7 @@ function buildTeacherDashboardHtml_() {
               <option value="電磁気/第9回/コンデンサー/講義内演習①">第9回　コンデンサー・講義内演習①</option>
               <option value="電磁気/第9回/コンデンサー/講義内演習②">第9回　コンデンサー・講義内演習②</option>
               <option value="電磁気/第10回/コンデンサー②/講義内演習①">第10回　コンデンサー②・講義内演習①</option>
+              <option value="電磁気/第10回/コンデンサー②/講義内演習②">第10回　コンデンサー②・講義内演習②</option>
             </select>
           </label>
           <div class="lecture-settings"><label>履修者数（提出率の分母）<input id="lectureEnrollment" type="number" min="1" max="1000" step="1" placeholder="人数"></label><button id="saveLectureEnrollment" type="button">保存</button></div>
