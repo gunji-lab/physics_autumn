@@ -99,6 +99,17 @@
       }
       box.appendChild(svg);
     }
+    if(q.visual==="fleming-directions"){
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      svg.setAttribute("class","magnetic-diagram fleming-diagram");svg.setAttribute("viewBox","0 0 620 340");svg.setAttribute("role","img");
+      const defs='<defs><marker id="fl-red" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#dc2626"/></marker><marker id="fl-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker><marker id="fl-purple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#7c3aed"/></marker></defs>';
+      const colors={current:["#dc2626","fl-red","電流 I"],field:["#2563eb","fl-blue","磁場 H"],force:["#7c3aed","fl-purple","力 F"]};
+      const endpoints={right:[480,160],left:[140,160],up:[310,45],down:[310,275]};
+      const known=["current","field","force"].filter(key=>key!==q.unknown),parts=[defs,'<circle cx="310" cy="160" r="7" fill="#111827"/>'];
+      known.forEach(key=>{const direction=q[key],[color,marker,label]=colors[key];if(["out","in"].includes(direction)){parts.push(`<circle cx="310" cy="160" r="42" fill="#fff" stroke="${color}" stroke-width="5"/><text class="fleming-depth" x="310" y="178" fill="${color}">${direction==="out"?"⊙":"⊗"}</text><text class="fleming-vector-label" x="510" y="62" fill="${color}">${label}</text><text class="fleming-vector-label" x="510" y="89" fill="${color}">${direction==="out"?"手前":"奥"}</text>`);}else{const [x,y]=endpoints[direction],labelX=direction==="right"?515:direction==="left"?105:direction==="down"?385:310,labelY=direction==="up"?30:direction==="down"?270:145;parts.push(`<line x1="310" y1="160" x2="${x}" y2="${y}" stroke="${color}" stroke-width="8" stroke-linecap="round" marker-end="url(#${marker})"/><text class="fleming-vector-label" x="${labelX}" y="${labelY}" fill="${color}">${label}</text>`);}});
+      const unknownLabel=colors[q.unknown][2];parts.push(`<rect x="175" y="286" width="270" height="42" rx="12" fill="#f8fafc" stroke="#94a3b8"/><text class="fleming-question" x="310" y="314">求める向き：${unknownLabel}</text>`);
+      svg.innerHTML=parts.join("");svg.setAttribute("aria-label",`フレミング左手の法則で${unknownLabel}の向きを求める図`);box.appendChild(svg);
+    }
     if(q.visual==="circuit-single"||q.visual==="circuit-series"||q.visual==="circuit-parallel"){
       const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
       svg.setAttribute("class","circuit-diagram");svg.setAttribute("viewBox","0 0 620 380");svg.setAttribute("role","img");
