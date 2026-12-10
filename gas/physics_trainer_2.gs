@@ -439,7 +439,9 @@ const STUDENT_STAGE_CATALOG = [
   "電磁気/第9回/コンデンサー/Level 1",
   "電磁気/第9回/コンデンサー/Level 2",
   "電磁気/第10回/コンデンサー②/講義内演習①",
-  "電磁気/第10回/コンデンサー②/講義内演習②"
+  "電磁気/第10回/コンデンサー②/講義内演習②",
+  "電磁気/第11回/電流と磁場/講義内演習①",
+  "電磁気/第11回/電流と磁場/講義内演習②"
 ];
 
 const STUDENT_BIG_PROBLEM_CATALOG = [];
@@ -791,6 +793,21 @@ const LECTURE_EXERCISE_CONFIGS_ = [
     { id: "cap2-l2-03b", label: "問3(2)　極板間隔と容量" },
     { id: "cap2-l2-03c", label: "問3(3)　電源切断後の電圧" },
     { id: "cap2-l2-03d", label: "問3(4)　エネルギーの変化" }
+  ]},
+  { stage: "電磁気/第11回/電流と磁場/講義内演習①", label: "第11回　電流と磁場・講義内演習①", questions: [
+    { id: "mag-l1-01", label: "問1　手前向きの電流" },
+    { id: "mag-l1-02", label: "問2　奥向きの電流" },
+    { id: "mag-l1-03", label: "問3　磁場から電流を考える" },
+    { id: "mag-l1-04", label: "問4　円形電流" }
+  ]},
+  { stage: "電磁気/第11回/電流と磁場/講義内演習②", label: "第11回　電流と磁場・講義内演習②", questions: [
+    { id: "mag-l2-01", label: "問1(1)　直線電流の公式" },
+    { id: "mag-l2-02", label: "問1(2)　円形電流の公式" },
+    { id: "mag-l2-03", label: "問1(3)　複数巻き円形コイルの公式" },
+    { id: "mag-l2-04", label: "問1(4)　ソレノイドの公式" },
+    { id: "mag-l2-05", label: "問2　直線電流の計算" },
+    { id: "mag-l2-06", label: "問3　円形コイルの計算" },
+    { id: "mag-l2-07", label: "問4　ソレノイドの計算" }
   ]}
 ];
 
@@ -2796,6 +2813,8 @@ function buildTeacherDashboardHtml_() {
               <option value="電磁気/第9回/コンデンサー/講義内演習②">第9回　コンデンサー・講義内演習②</option>
               <option value="電磁気/第10回/コンデンサー②/講義内演習①">第10回　コンデンサー②・講義内演習①</option>
               <option value="電磁気/第10回/コンデンサー②/講義内演習②">第10回　コンデンサー②・講義内演習②</option>
+              <option value="電磁気/第11回/電流と磁場/講義内演習①">第11回　電流と磁場・講義内演習①</option>
+              <option value="電磁気/第11回/電流と磁場/講義内演習②">第11回　電流と磁場・講義内演習②</option>
             </select>
           </label>
           <div class="lecture-settings"><label>履修者数（提出率の分母）<input id="lectureEnrollment" type="number" min="1" max="1000" step="1" placeholder="人数"></label><button id="saveLectureEnrollment" type="button">保存</button></div>
