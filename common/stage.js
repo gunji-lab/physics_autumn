@@ -110,6 +110,17 @@
       const unknownLabel=colors[q.unknown][2];parts.push(`<rect x="175" y="286" width="270" height="42" rx="12" fill="#f8fafc" stroke="#94a3b8"/><text class="fleming-question" x="310" y="314">求める向き：${unknownLabel}</text>`);
       svg.innerHTML=parts.join("");svg.setAttribute("aria-label",`フレミング左手の法則で${unknownLabel}の向きを求める図`);box.appendChild(svg);
     }
+    if(q.visual==="capacitor-parallel"||q.visual==="capacitor-series"){
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg"),values=q.capacitors||[];
+      svg.setAttribute("class","capacitor-diagram");svg.setAttribute("viewBox","0 0 620 330");svg.setAttribute("role","img");
+      let parts=[];
+      if(q.visual==="capacitor-series"){
+        const xs=values.length===2?[220,400]:[150,310,470];let start=65;values.forEach((value,i)=>{const x=xs[i];parts.push(`<line class="cap-wire" x1="${start}" y1="165" x2="${x-12}" y2="165"/><line class="cap-plate" x1="${x-12}" y1="131" x2="${x-12}" y2="199"/><line class="cap-plate" x1="${x+12}" y1="131" x2="${x+12}" y2="199"/><text class="cap-text" x="${x}" y="113">${value} μF</text>`);start=x+12;});parts.push(`<line class="cap-wire" x1="${start}" y1="165" x2="555" y2="165"/><circle class="cap-terminal" cx="65" cy="165" r="7"/><circle class="cap-terminal" cx="555" cy="165" r="7"/>`);
+      }else{
+        const ys=values.length===2?[115,215]:[80,165,250];parts.push('<line class="cap-wire" x1="90" y1="65" x2="90" y2="265"/><line class="cap-wire" x1="530" y1="65" x2="530" y2="265"/>');values.forEach((value,i)=>{const y=ys[i];parts.push(`<line class="cap-wire" x1="90" y1="${y}" x2="298" y2="${y}"/><line class="cap-plate" x1="298" y1="${y-34}" x2="298" y2="${y+34}"/><line class="cap-plate" x1="322" y1="${y-34}" x2="322" y2="${y+34}"/><line class="cap-wire" x1="322" y1="${y}" x2="530" y2="${y}"/><text class="cap-text" x="310" y="${y-44}">${value} μF</text>`);});parts.push('<circle class="cap-terminal" cx="90" cy="165" r="7"/><circle class="cap-terminal" cx="530" cy="165" r="7"/>');
+      }
+      svg.innerHTML=parts.join("");svg.setAttribute("aria-label",`${values.length}個のコンデンサーを${q.visual==="capacitor-series"?"直列":"並列"}に接続した図`);box.appendChild(svg);
+    }
     if(q.visual==="circuit-single"||q.visual==="circuit-series"||q.visual==="circuit-parallel"){
       const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
       svg.setAttribute("class","circuit-diagram");svg.setAttribute("viewBox","0 0 620 380");svg.setAttribute("role","img");
