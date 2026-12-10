@@ -442,6 +442,7 @@ const STUDENT_STAGE_CATALOG = [
   "電磁気/第10回/コンデンサー②/講義内演習②",
   "電磁気/第11回/電流と磁場/講義内演習①",
   "電磁気/第11回/電流と磁場/講義内演習②",
+  "電磁気/第11回/電流と磁場/講義内演習③",
   "電磁気/第11回/電流と磁場/Level 1",
   "電磁気/第11回/電流と磁場/Level 2",
   "電磁気/第11回/電流と磁場/Level 3",
@@ -812,6 +813,13 @@ const LECTURE_EXERCISE_CONFIGS_ = [
     { id: "mag-l2-05", label: "問2　直線電流の計算" },
     { id: "mag-l2-06", label: "問3　円形コイルの計算" },
     { id: "mag-l2-07", label: "問4　ソレノイドの計算" }
+  ]},
+  { stage: "電磁気/第11回/電流と磁場/講義内演習③", label: "第11回　電流と磁場・講義内演習③", questions: [
+    { id: "mag-l3-01", label: "問1　力の向き" },
+    { id: "mag-l3-02", label: "問2　電流の向き" },
+    { id: "mag-l3-03", label: "問3　磁場の向き" },
+    { id: "mag-l3-04", label: "問4　向きを反転" },
+    { id: "mag-l3-05", label: "問5　指の対応" }
   ]}
 ];
 
@@ -2819,6 +2827,7 @@ function buildTeacherDashboardHtml_() {
               <option value="電磁気/第10回/コンデンサー②/講義内演習②">第10回　コンデンサー②・講義内演習②</option>
               <option value="電磁気/第11回/電流と磁場/講義内演習①">第11回　電流と磁場・講義内演習①</option>
               <option value="電磁気/第11回/電流と磁場/講義内演習②">第11回　電流と磁場・講義内演習②</option>
+              <option value="電磁気/第11回/電流と磁場/講義内演習③">第11回　電流と磁場・講義内演習③</option>
             </select>
           </label>
           <div class="lecture-settings"><label>履修者数（提出率の分母）<input id="lectureEnrollment" type="number" min="1" max="1000" step="1" placeholder="人数"></label><button id="saveLectureEnrollment" type="button">保存</button></div>
