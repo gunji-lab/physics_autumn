@@ -692,7 +692,7 @@ function buildTrainerAppHtml_(studentTest) {
     return buildUniversityAccountGuide_(err.message);
   }
   const studentJson = JSON.stringify(studentId).replace(/</g, "\\u003c");
-  const lessonUrl = NEW_TRAINER_BASE_URL + "/lessons.html?v=20261109-logfix#auth=" + encodeURIComponent(createAuthToken_(studentId));
+  const lessonUrl = NEW_TRAINER_BASE_URL + "/lessons.html?v=20261211-magnetism-levels1234#auth=" + encodeURIComponent(createAuthToken_(studentId));
   const appUrl = ScriptApp.getService().getUrl();
   const adminBar = studentId === "ADMIN_GUNJI"
     ? `<div class="admin-bar">教員モード <a href="${escapeHtmlServer_(appUrl + "?view=teacher")}" target="_top">教員ダッシュボードを見る →</a></div>`
