@@ -65,6 +65,40 @@
       [["A","12 V"],["B","8 V"],["C","4 V"]].forEach(([place,value])=>{const point=document.createElement("div");point.className="potential-point";point.innerHTML=`<strong>${place}</strong><span>${value}</span>`;diagram.appendChild(point);});
       const caption=document.createElement("div");caption.className="potential-caption";caption.textContent="電位が低くなる方向 →";box.append(diagram,caption);
     }
+    if(["magnetic-wire-axis","magnetic-field-rotation","magnetic-wire-point","magnetic-loop"].includes(q.visual)){
+      const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      svg.setAttribute("class","magnetic-diagram");svg.setAttribute("viewBox","0 0 620 300");svg.setAttribute("role","img");
+      const defs='<defs><marker id="mag-red" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#dc2626"/></marker><marker id="mag-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2563eb"/></marker></defs>';
+      if(q.visual==="magnetic-wire-axis"){
+        const symbol=q.current==="out"?"⊙":"⊗",label=q.current==="out"?"手前向き":"奥向き";
+        svg.setAttribute("aria-label",`電流が紙面の${label}に流れる直線導線`);
+        svg.innerHTML=`${defs}<circle class="mag-guide" cx="310" cy="150" r="96"/><circle class="mag-wire-disc" cx="310" cy="150" r="42"/><text class="mag-current-symbol" x="310" y="162">${symbol}</text><text class="mag-label" x="310" y="270">電流 I：${label}</text>`;
+      }else if(q.visual==="magnetic-field-rotation"){
+        const cw=q.rotation==="cw",sweep=cw?1:0;
+        svg.setAttribute("aria-label",`磁場が${cw?"時計":"反時計"}回りの直線導線`);
+        svg.innerHTML=`${defs}<circle class="mag-wire-disc" cx="310" cy="150" r="35"/><text class="mag-unknown" x="310" y="160">?</text><path class="mag-field" d="M220 150 A90 90 0 1 ${sweep} 400 150" marker-end="url(#mag-blue)"/><path class="mag-field" d="M400 150 A90 90 0 1 ${sweep} 220 150" marker-end="url(#mag-blue)"/><text class="mag-label" x="310" y="270">磁場 H：${cw?"時計":"反時計"}回り</text>`;
+      }else if(q.visual==="magnetic-wire-point"){
+        const horizontal=q.orientation==="horizontal"||["left","right"].includes(q.current),point=q.point||"right";
+        const p={right:[455,150],left:[165,150],top:[310,55],bottom:[310,245]}[point];
+        let line="",current="";
+        if(q.current){
+          const dirs={up:[310,240,310,60],down:[310,60,310,240],right:[135,150,485,150],left:[485,150,135,150]},d=dirs[q.current];
+          line=`<line class="mag-wire" x1="${horizontal?110:310}" y1="${horizontal?150:35}" x2="${horizontal?510:310}" y2="${horizontal?150:265}"/><line class="mag-current-arrow" x1="${d[0]}" y1="${d[1]}" x2="${d[2]}" y2="${d[3]}" marker-end="url(#mag-red)"/>`;
+          current=`<text class="mag-label red" x="${horizontal?520:350}" y="${horizontal?140:70}">電流 I</text>`;
+        }else{
+          line=`<line class="mag-wire" x1="${horizontal?110:310}" y1="${horizontal?150:35}" x2="${horizontal?510:310}" y2="${horizontal?150:265}"/>`;
+        }
+        const field=q.field?`<text class="mag-depth" x="${p[0]}" y="${p[1]+12}">${q.field==="out"?"⊙":"⊗"}</text><text class="mag-label blue" x="${p[0]}" y="${p[1]+50}">磁場 H</text>`:`<circle class="mag-point" cx="${p[0]}" cy="${p[1]}" r="8"/><text class="mag-label" x="${p[0]}" y="${p[1]-18}">点P</text>`;
+        svg.setAttribute("aria-label","直線導線と磁場を考える点Pの図");svg.innerHTML=defs+line+current+field;
+      }else{
+        const hasRotation=Boolean(q.rotation),cw=q.rotation==="cw",field=q.field;
+        svg.setAttribute("aria-label","円形電流と中心の磁場を考える図");
+        const arrow=hasRotation?`<path class="mag-current-loop" d="M205 150 A105 105 0 1 ${cw?1:0} 415 150" marker-end="url(#mag-red)"/><path class="mag-current-loop" d="M415 150 A105 105 0 1 ${cw?1:0} 205 150" marker-end="url(#mag-red)"/>`:"";
+        const center=field?`<text class="mag-depth" x="310" y="162">${field==="out"?"⊙":"⊗"}</text><text class="mag-label blue" x="310" y="210">磁場 H</text>`:`<circle class="mag-point" cx="310" cy="150" r="7"/><text class="mag-label" x="310" y="180">中心</text>`;
+        svg.innerHTML=`${defs}<circle class="mag-loop" cx="310" cy="150" r="105"/>${arrow}${center}${hasRotation?'<text class="mag-label red" x="310" y="285">電流 I</text>':''}`;
+      }
+      box.appendChild(svg);
+    }
     if(q.visual==="circuit-single"||q.visual==="circuit-series"||q.visual==="circuit-parallel"){
       const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
       svg.setAttribute("class","circuit-diagram");svg.setAttribute("viewBox","0 0 620 380");svg.setAttribute("role","img");
