@@ -2968,8 +2968,25 @@ function buildTeacherDashboardHtml_() {
       lectureLoaded: false
     };
 
+    const lectureSelect = document.getElementById("lectureStageSelect");
+    const lectureKey = "physics2.dashboard.lecture";
+    function rememberLecture(active) {
+      try {
+        sessionStorage.setItem(lectureKey, JSON.stringify({active, stage: lectureSelect.value}));
+      } catch (_) { /* Storage may be disabled in embedded browsers. */ }
+    }
+    function restoreLecture() {
+      let saved;
+      try { saved = JSON.parse(sessionStorage.getItem(lectureKey)); }
+      catch (_) { return; }
+      if (!saved || !Array.from(lectureSelect.options).some(option => option.value === saved.stage)) return;
+      lectureSelect.value = saved.stage;
+      if (saved.active) document.querySelector('.tab[data-view="lectureExercises"]').click();
+    }
+
     document.querySelectorAll(".tab").forEach(button => {
       button.addEventListener("click", () => {
+        rememberLecture(button.dataset.view === "lectureExercises");
         document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
         document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
         button.classList.add("active");
@@ -2985,7 +3002,10 @@ function buildTeacherDashboardHtml_() {
       loadData();
       if (document.getElementById("lectureExercises").classList.contains("active")) loadLectureSnapshot(true);
     });
-    document.getElementById("lectureStageSelect").addEventListener("change", () => loadLectureSnapshot(true));
+    lectureSelect.addEventListener("change", () => {
+      rememberLecture(true);
+      loadLectureSnapshot(true);
+    });
     document.getElementById("saveLectureEnrollment").addEventListener("click", () => {
       const count = document.getElementById("lectureEnrollment").value;
       document.getElementById("lectureStatus").textContent = "履修者数を保存中...";
@@ -3064,10 +3084,12 @@ function buildTeacherDashboardHtml_() {
       const stage = document.getElementById("lectureStageSelect").value;
       google.script.run
         .withSuccessHandler(data => {
+          if (stage !== lectureSelect.value) return;
           state.lectureLoaded = true;
           renderLectureSnapshot(data);
         })
         .withFailureHandler(error => {
+          if (stage !== lectureSelect.value) return;
           state.lectureLoaded = false;
           document.getElementById("lectureQuestions").textContent = "演習データを読み込めませんでした: " + error.message;
         })
@@ -3462,6 +3484,7 @@ function buildTeacherDashboardHtml_() {
       document.getElementById("loading").style.display = isLoading ? "block" : "none";
     }
 
+    restoreLecture();
     loadData();
   </script>
 </body>
