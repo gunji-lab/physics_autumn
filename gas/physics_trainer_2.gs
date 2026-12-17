@@ -451,7 +451,8 @@ const STUDENT_STAGE_CATALOG = [
   "電磁気/第11回/電流と磁場/Level 1",
   "電磁気/第11回/電流と磁場/Level 2",
   "電磁気/第11回/電流と磁場/Level 3",
-  "電磁気/第11回/電流と磁場/Level 4"
+  "電磁気/第11回/電流と磁場/Level 4",
+  "電磁気/第12回/電流と磁場②/Level 1"
 ];
 
 const STUDENT_BIG_PROBLEM_CATALOG = [];

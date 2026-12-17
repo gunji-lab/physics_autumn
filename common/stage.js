@@ -58,6 +58,7 @@
     box.replaceChildren();
     if(!q.group&&!q.context&&!q.formula&&!q.visual){box.hidden=true;return;}
     box.hidden=false;box.className="question-context";
+    if(cfg.drawQuestion)cfg.drawQuestion(box,q,false);
     if(q.group){const heading=document.createElement("h2");heading.textContent=q.group;box.appendChild(heading);}
     if(q.context){const text=document.createElement("p");text.textContent=q.context;box.appendChild(text);}
     if(q.visual==="potential-gradient"){
@@ -251,6 +252,7 @@
       $("choices").querySelectorAll(".choice").forEach((button,n)=>{button.disabled=true;if(n===q.answer)button.classList.add("correct");else if(n===selected)button.classList.add("wrong");});
     }
     answered=true;if(correct)score++;else wrong.push(q);
+    if(cfg.drawQuestion)cfg.drawQuestion($("questionContext"),q,true);
     const elapsedSeconds=visibleSeconds(questionStart,questionHiddenMs,questionHiddenStart);
     const reason=q.reasonPrompt?$("reasonInput").value.trim():"";
     if(reason)$("reasonInput").disabled=true;
