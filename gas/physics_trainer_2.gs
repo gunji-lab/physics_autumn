@@ -453,6 +453,7 @@ const STUDENT_STAGE_CATALOG = [
   "電磁気/第11回/電流と磁場/Level 3",
   "電磁気/第11回/電流と磁場/Level 4",
   "電磁気/第12回/電流と磁場②/講義内演習①",
+  "電磁気/第12回/電流と磁場②/講義内演習②",
   "電磁気/第12回/電流と磁場②/Level 1"
 ];
 
@@ -839,6 +840,14 @@ const LECTURE_EXERCISE_CONFIGS_ = [
     { id: "mag12-32", label: "問8　電流の向き" },
     { id: "mag12-30", label: "問9　磁場の向き" },
     { id: "mag12-27", label: "問10　磁場の向き" }
+  ]},
+  { stage: "電磁気/第12回/電流と磁場②/講義内演習②", label: "第12回　電流と磁場②・講義内演習②", questions: [
+    { id: "mag12-l2-1", label: "問1　透磁率と磁束密度" },
+    { id: "mag12-l2-2", label: "問2　磁束密度から力を求める" },
+    { id: "mag12-l2-3", label: "問3　磁場の強さから力を求める" },
+    { id: "mag12-l2-4", label: "問4　力が最大になる角度" },
+    { id: "mag12-l2-5", label: "問5　磁場と平行な導線" },
+    { id: "mag12-l2-6", label: "問6　磁場と30°をなす導線" }
   ]}
 ];
 
@@ -2848,6 +2857,7 @@ function buildTeacherDashboardHtml_() {
               <option value="電磁気/第11回/電流と磁場/講義内演習②">第11回　電流と磁場・講義内演習②</option>
               <option value="電磁気/第11回/電流と磁場/講義内演習③">第11回　電流と磁場・講義内演習③</option>
               <option value="電磁気/第12回/電流と磁場②/講義内演習①">第12回　電流と磁場②・講義内演習①</option>
+              <option value="電磁気/第12回/電流と磁場②/講義内演習②">第12回　電流と磁場②・講義内演習②</option>
             </select>
           </label>
           <div class="lecture-settings"><label>履修者数（提出率の分母）<input id="lectureEnrollment" type="number" min="1" max="1000" step="1" placeholder="人数"></label><button id="saveLectureEnrollment" type="button">保存</button></div>
