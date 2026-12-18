@@ -73,19 +73,26 @@
   }
   if(level===6){
     const angles=[30,45,60], sine=[0.5,0.707,0.866];
+    function angleProblem(topic,prompt,idx,factor,unit,work,alternatives){
+      const raw=factor*sine[idx], result=Math.round(raw*10)/10;
+      const hint="sin"+angles[idx]+"° "+(idx===0?"= ":"≒ ")+sine[idx]+" とする。";
+      const rounding=idx===0?"":"答えは小数第2位を四捨五入すること。";
+      const detail=idx===0?"":" ≒ "+fmt(raw)+unit+"。小数第1位まで丸めると、"+(unit==="倍"?"倍率":"力の大きさ");
+      add(topic,prompt+hint+rounding,result,unit,work+detail,alternatives);
+    }
     for(let k=0;k<6;k++){
-      const i=k+1,B=0.2,l=0.5;
-      const base="磁束密度 0.20 T の一様な磁場中で、長さ 0.50 m の直線導線に "+i+" A の電流を流す。";
+      const i=2*(k+1),B=1,l=0.5;
+      const base="磁束密度 1.0 T の一様な磁場中で、長さ 0.50 m の直線導線に "+i+" A の電流を流す。";
       const max=k%2===0;
       add("角度",base+"力が"+(max?"最大":"最小")+"になるのは次のどの角度か。",max?90:0,"°",
         "F = BIL sinθ より、sinθ が"+(max?"最大の1":"最小の0")+"となる角度は θ",[30,60,max?0:90]);
       add("平行",base+"電流が磁場と"+(max?"同じ":"逆の")+"向きのとき、力は何 N か。",0,"N",
         "磁場と平行なので F = BIL sin"+(max?0:180)+"°",[B*i*l,B*i,B*i*l/2]);
-      const a=k%3, angle=angles[a],s=sine[a],from=90;
-      add("比","磁場と電流のなす角を "+from+"° から "+angle+"° に変えた。"+(k<3?"電流は 2 A":"電流は 4 A")+" である。変更前と比べ、力は何倍か。角度以外は同じとし、sin"+angle+"° = "+s+" とする。",s,"倍","F = BIL sinθ より、90° のときとの比は "+s+" ÷ 1",[1,0.5,0.707,0.866]);
+      const a=k%3, angle=angles[a];
+      angleProblem("比","磁場と電流のなす角を 90° から "+angle+"° に変えた。電流は "+i+" A である。変更前と比べ、力は何倍か。角度以外は同じとし、",a,1,"倍","F = BIL sinθ より、変更前との比は sin"+angle+"° ÷ sin90°",[1,0.5,0.7,0.9]);
       for(const idx of [a,(a+1)%3]){
         const degree=angles[idx],v=sine[idx];
-        add("計算",base+"磁場と電流のなす角が "+degree+"° のとき、力は何 N か。sin"+degree+"° = "+v+" とする。",B*i*l*v,"N","F = BIL sinθ = 0.20 × "+i+" × 0.50 × "+v,[B*i*l,B*i*v,B*i,B*i*l*v/2]);
+        angleProblem("計算",base+"磁場と電流のなす角が "+degree+"° のとき、力は何 N か。",idx,B*i*l,"N","F = BIL sinθ = 1.0 × "+i+" × 0.50 × sin"+degree+"°"+(idx===0?" = "+fmt(B*i*l)+" × "+v:" ≒ "+fmt(B*i*l)+" × "+v),[B*i*l,B*i,0,B*i*l/2]);
       }
     }
   }
